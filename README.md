@@ -31,3 +31,13 @@ The extension checks the key. It then asks Shiplico to send the tracking numbers
 | Orders to send | Processing | An order goes to Shiplico when it gets one of these statuses |
 | Status after the label | Shipped | The status that the order gets with its tracking number |
 | Tell the buyer | No | OpenCart sends the tracking number to the buyer by email |
+
+## How it works
+
+1. An order gets one of the chosen statuses. The extension sends it after the answer to the buyer. With PHP-FPM or LiteSpeed, the checkout never waits for Shiplico.
+2. If Shiplico does not answer, the extension tries again five times during about nine hours. These attempts need the scheduled tasks of OpenCart: open **Extensions > Cron Jobs** and call the **CRON URL** every hour. Without them, a late order leaves with the next one.
+3. If Shiplico finds a problem, such as a missing phone number, the page of the extension shows it.
+4. You correct the order, then click **Send again** on this page.
+5. You create the label in Shiplico. The tracking number arrives in the history of the order.
+
+Downloads and the orders that the buyer collects in the shop are not sent. If a product has no weight, the order goes without a weight: the extension never invents a weight. The number of a specimen label never arrives in the shop.
