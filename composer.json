@@ -1,0 +1,23 @@
+{
+    "name": "shiplico/shiplico-opencart",
+    "description": "OpenCart extension that sends the orders to Shiplico and writes the tracking numbers in them",
+    "type": "project",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/Shiplico/shiplico-opencart",
+    "require": {
+        "php": ">=8.0",
+        "ext-curl": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload-dev": {
+        "classmap": ["tests/"]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}
