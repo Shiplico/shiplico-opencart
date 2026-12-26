@@ -27,6 +27,19 @@ class Api {
 	}
 
 	/**
+	 * Gives the open pickup points near an address.
+	 *
+	 * @param array<string, int|string> $search
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws ApiException
+	 */
+	public function getPickupPoints(array $search): array {
+		return $this->request('GET', 'pickup-points?' . http_build_query($search))['member'] ?? [];
+	}
+
+	/**
 	 * Creates an address that receives the events. Only this answer contains the secret.
 	 *
 	 * @param array<int, string> $events
