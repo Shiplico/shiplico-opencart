@@ -1,0 +1,25 @@
+<form action="{{ retry }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#shiplico-list">
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th>{{ column_order }}</th>
+          <th>{{ column_problem }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><a href="{{ order.href }}">{{ order.order_id }}</a></td>
+            <td>{% for problem in order.problems %}<div>{{ problem|escape }}</div>{% endfor %}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="text-center" colspan="2">{{ text_no_orders }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if orders %}<button type="submit" class="btn btn-primary">{{ button_retry }}</button>{% endif %}
+</form>
