@@ -31,6 +31,7 @@ The extension checks the key. It then asks Shiplico to send the tracking numbers
 | Orders to send | Processing | An order goes to Shiplico when it gets one of these statuses |
 | Status after the label | Shipped | The status that the order gets with its tracking number |
 | Tell the buyer | No | OpenCart sends the tracking number to the buyer by email |
+| Images of the map, author of the map | OpenStreetMap | The provider of the map of the pickup points |
 
 ## How it works
 
@@ -46,7 +47,17 @@ For a parcel that needs a customs declaration, the extension also sends the prod
 
 ## Pickup points
 
-OpenCart has no standard place for a pickup point. If another extension saves it, add it to the order with the event `system/library/extension/shiplico/order_data/after`:
+The buyer chooses the point after the order, in a list and on a map. The block appears in the page that thanks the buyer and in the page of the order in the account. To use it:
+
+1. In Shiplico, select a carrier with pickup points under **Carriers**: Mondial Relay, Chronopost or GLS.
+2. In OpenCart, create a shipping method, for example "Pickup point".
+3. In Shiplico, create a delivery rule that links the name of this method to the service with pickup points.
+
+The block appears only for the orders whose rule goes to a pickup point. The buyer can search with another postal code, and can change the point until you create the label or put the order in a batch.
+
+The map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright) and needs no key. OpenStreetMap receives the IP address of the buyer, so name it in the privacy policy of the shop. OpenStreetMap can block a shop with a lot of visits: such a shop types the address of another provider in the settings of the extension. The map uses [Leaflet](https://leafletjs.com), under the BSD 2-Clause license.
+
+If another extension already saves a pickup point, the block does not appear. Give the point to Shiplico with the event `system/library/extension/shiplico/order_data/after`:
 
 ```php
 public function addPickupPoint(string &$route, array &$args, mixed &$output): void {
