@@ -3,6 +3,7 @@ namespace Opencart\Admin\Controller\Extension\Shiplico\Module;
 
 use Opencart\System\Library\Extension\Shiplico\Api;
 use Opencart\System\Library\Extension\Shiplico\ApiException;
+use Opencart\System\Library\Extension\Shiplico\DeliveryModes;
 use Opencart\System\Library\Extension\Shiplico\Queue;
 use Opencart\System\Library\Extension\Shiplico\Webhook;
 /**
@@ -78,7 +79,11 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			try {
 				$json['success'] = $this->language->get($this->connect($key) ? 'text_success' : 'text_success_http');
+
+				(new DeliveryModes($this->registry))->refresh(new Api($key, $this->language->get('code')));
 			} catch (ApiException $exception) {
+				unset($json['success']);
+
 				$json['error']['api-key'] = $this->explain($exception->getCode(), $exception->getMessage());
 			}
 		}
@@ -156,6 +161,15 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 			]);
 		}
 
+		$this->model_setting_event->addEvent([
+			'code'        => 'shiplico',
+			'description' => 'Shows the delivery modes of Shiplico at the checkout.',
+			'trigger'     => 'catalog/model/checkout/shipping_method?getMethods/after',
+			'action'      => 'extension/shiplico/module/shiplico.methods',
+			'status'      => true,
+			'sort_order'  => 0
+		]);
+
 		$pages = [
 			'catalog/controller/checkout/success/before' => 'success',
 			'catalog/view/common/success/before'         => 'showSuccess',
@@ -177,6 +191,7 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 
 		$this->model_setting_cron->deleteCronByCode('shiplico');
 		$this->model_setting_cron->addCron('shiplico', 'Sends again the orders that Shiplico did not receive.', 'hour', 'extension/shiplico/module/shiplico.cron', true);
+		$this->model_setting_cron->addCron('shiplico', 'Reads the delivery modes of Shiplico again.', 'day', 'extension/shiplico/module/shiplico.cronModes', true);
 
 		$this->load->model('setting/setting');
 

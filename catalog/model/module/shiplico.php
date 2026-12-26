@@ -1,9 +1,49 @@
 <?php
 namespace Opencart\Catalog\Model\Extension\Shiplico\Module;
+
+use Opencart\System\Library\Extension\Shiplico\DeliveryModes;
+use Opencart\System\Library\Extension\Shiplico\OrderData;
 /**
  * Can be loaded using $this->load->model('extension/shiplico/module/shiplico');
  */
 class Shiplico extends \Opencart\System\Engine\Model {
+	/**
+	 * Gives the delivery modes that fit the cart, in the format of the shipping methods of OpenCart.
+	 *
+	 * @param array<string, mixed> $address
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	public function getQuotes(array $address): array {
+		$country = $this->db->query("SELECT `iso_code_2` FROM `" . DB_PREFIX . "country` WHERE `country_id` = '" . (int)($address['country_id'] ?? 0) . "'")->row;
+		$unit = (new OrderData($this->registry))->unit();
+
+		// Without a known unit of weight, every price can be wrong.
+		if (!$country || !$unit) {
+			return [];
+		}
+
+		$weight = $this->weight->convert($this->cart->getWeight(), $this->config->get('config_weight_class_id'), $unit['weight_class_id']) * OrderData::GRAMS[$unit['unit']];
+		$modes = (new DeliveryModes($this->registry))->quote($country['iso_code_2'], (string)($address['postcode'] ?? ''), (string)$this->config->get('config_currency'), round($weight, 3), (int)round($this->cart->getTotal() * 100));
+
+		$quotes = [];
+
+		foreach ($modes as $mode) {
+			$quotes[$mode['id']] = [
+				'code'          => 'shiplico.' . $mode['id'],
+				'name'          => $this->escape($mode['name'] . ($mode['description'] === '' ? '' : ' (' . $mode['description'] . ')')),
+				// Shiplico finds the service of the contract with this name.
+				'shiplico_mode' => $this->escape($mode['name']),
+				'cost'          => $mode['price'] / 100,
+				// The price of Shiplico includes the tax.
+				'tax_class_id'  => 0,
+				'text'          => $this->currency->format($mode['price'] / 100, $this->session->data['currency'])
+			];
+		}
+
+		return $quotes;
+	}
+
 	/**
 	 * Tells whether the order is paid and waits for its label.
 	 */

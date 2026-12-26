@@ -4,6 +4,7 @@ namespace Opencart\Catalog\Controller\Extension\Shiplico\Module;
 use Opencart\System\Library\Extension\Shiplico\Api;
 use Opencart\System\Library\Extension\Shiplico\ApiException;
 use Opencart\System\Library\Extension\Shiplico\Background;
+use Opencart\System\Library\Extension\Shiplico\DeliveryModes;
 use Opencart\System\Library\Extension\Shiplico\OrderData;
 use Opencart\System\Library\Extension\Shiplico\Queue;
 use Opencart\System\Library\Extension\Shiplico\Webhook as Message;
@@ -33,6 +34,36 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 	}
 
 	/**
+	 * Adds the delivery modes to the shipping methods of the checkout.
+	 *
+	 * Called using catalog/model/checkout/shipping_method?getMethods/after
+	 *
+	 * @param array<int, mixed>    $args
+	 * @param array<string, mixed> $output
+	 */
+	public function methods(string &$route, array &$args, mixed &$output): void {
+		if (!$this->config->get('module_shiplico_api_key')) {
+			return;
+		}
+
+		$this->load->model('extension/shiplico/module/shiplico');
+
+		$quotes = $this->model_extension_shiplico_module_shiplico->getQuotes((array)$args[0]);
+
+		if ($quotes) {
+			$this->language->load('extension/shiplico/module/shiplico', 'shiplico');
+
+			$output['shiplico'] = [
+				'code'       => 'shiplico',
+				'name'       => $this->language->get('shiplico_text_delivery'),
+				'quote'      => $quotes,
+				'sort_order' => 0,
+				'error'      => false
+			];
+		}
+	}
+
+	/**
 	 * Tries again to send the orders that Shiplico did not receive.
 	 */
 	public function cron(int $cron_id, string $code, string $cycle, string $date_added, string $date_modified): void {
@@ -41,6 +72,13 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 		$this->load->model('extension/shiplico/module/shiplico');
 
 		$this->model_extension_shiplico_module_shiplico->announce();
+	}
+
+	/**
+	 * Reads the delivery modes again, in case a message of Shiplico did not arrive.
+	 */
+	public function cronModes(int $cron_id, string $code, string $cycle, string $date_added, string $date_modified): void {
+		$this->refresh();
 	}
 
 	/**
@@ -58,6 +96,14 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 
 		$message = json_decode($body, true);
 		$parcel = $message['data'] ?? [];
+
+		if (($message['type'] ?? '') == DeliveryModes::EVENT) {
+			Background::run(fn() => $this->refresh());
+
+			http_response_code(204);
+
+			return;
+		}
 
 		// The number of a specimen does not exist at the carrier.
 		if (in_array($message['type'] ?? '', Message::EVENTS) && empty($parcel['simulated']) && empty($parcel['isReturn'])) {
@@ -174,6 +220,21 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 	}
 
 	/**
+	 * Reads the delivery modes again. A failure is not serious, because the old ones stay.
+	 */
+	private function refresh(): void {
+		if (!$this->config->get('module_shiplico_api_key')) {
+			return;
+		}
+
+		try {
+			(new DeliveryModes($this->registry))->refresh(new Api($this->config->get('module_shiplico_api_key')));
+		} catch (ApiException $exception) {
+			$this->log->write('Shiplico does not give the delivery modes: ' . $exception->getMessage());
+		}
+	}
+
+	/**
 	 * Saves the point, then sends it to Shiplico if the order is paid.
 	 *
 	 * @param array<string, mixed>  $point
@@ -224,7 +285,7 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 		}
 
 		if (isset($order['weight'])) {
-			$grams = ['kg' => 1000, 'g' => 1, 'lb' => 453.59237, 'oz' => 28.349523125][$order['weightUnit']];
+			$grams = OrderData::GRAMS[$order['weightUnit']];
 
 			$search['weight'] = min(999999, (int)ceil(round($order['weight'] * $grams, 3)));
 		}

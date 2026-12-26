@@ -1,6 +1,7 @@
 <?php
 $_['text_shipped']   = 'Votre colis part avec %s. Numéro de suivi : %s. %s';
 $_['text_cancelled'] = 'L’étiquette avec le numéro de suivi %s a été annulée dans Shiplico.';
+$_['text_delivery']  = 'Livraison';
 
 // Pickup point
 $_['pickup_title']        = 'Votre point relais';
