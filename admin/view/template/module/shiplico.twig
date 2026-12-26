@@ -62,6 +62,20 @@
               <div class="form-text">{{ help_notify }}</div>
             </div>
           </div>
+          <div class="row mb-3">
+            <label for="input-map-tiles" class="col-sm-2 col-form-label">{{ entry_map_tiles }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="map_tiles" value="{{ map_tiles }}" placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png" id="input-map-tiles" class="form-control"/>
+              <div class="form-text">{{ help_map_tiles }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-map-attribution" class="col-sm-2 col-form-label">{{ entry_map_attribution }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="map_attribution" value="{{ map_attribution }}" id="input-map-attribution" class="form-control"/>
+              <div class="form-text">{{ help_map_attribution }}</div>
+            </div>
+          </div>
         </form>
       </div>
     </div>

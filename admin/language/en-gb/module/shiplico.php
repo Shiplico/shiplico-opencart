@@ -19,11 +19,15 @@ $_['entry_api_key']        = 'API key';
 $_['entry_order_status']   = 'Orders to send';
 $_['entry_shipped_status'] = 'Status after the label';
 $_['entry_notify']         = 'Tell the buyer';
+$_['entry_map_tiles']      = 'Images of the map';
+$_['entry_map_attribution'] = 'Author of the map';
 
 // Help
 $_['help_api_key']         = 'In Shiplico, open "API keys" and create a key for this shop only.';
 $_['help_order_status']    = 'An order goes to Shiplico when it gets one of these statuses.';
 $_['help_notify']          = 'Sends the tracking number to the buyer by email.';
+$_['help_map_tiles']       = 'The address of the images of the map of the pickup points. Leave it empty to use OpenStreetMap.';
+$_['help_map_attribution'] = 'The text that names the provider of the images.';
 
 // Column
 $_['column_order']         = 'Order';

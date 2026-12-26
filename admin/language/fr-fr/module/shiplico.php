@@ -19,11 +19,15 @@ $_['entry_api_key']        = 'Clé API';
 $_['entry_order_status']   = 'Commandes à envoyer';
 $_['entry_shipped_status'] = 'Statut après l’étiquette';
 $_['entry_notify']         = 'Prévenir l’acheteur';
+$_['entry_map_tiles']      = 'Images de la carte';
+$_['entry_map_attribution'] = 'Auteur de la carte';
 
 // Help
 $_['help_api_key']         = 'Dans Shiplico, ouvrez « Clés API » et créez une clé pour cette boutique seulement.';
 $_['help_order_status']    = 'Une commande part vers Shiplico quand elle prend un de ces statuts.';
 $_['help_notify']          = 'Envoie le numéro de suivi à l’acheteur par e-mail.';
+$_['help_map_tiles']       = 'L’adresse des images de la carte des points relais. Laissez vide pour utiliser OpenStreetMap.';
+$_['help_map_attribution'] = 'Le texte qui nomme le fournisseur des images.';
 
 // Column
 $_['column_order']         = 'Commande';
