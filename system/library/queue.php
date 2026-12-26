@@ -37,22 +37,30 @@ class Queue {
 		}
 	}
 
-	private function sendOne(int $order_id, int $attempts): void {
+	/**
+	 * Sends an order now. A temporary failure keeps the order in the queue.
+	 *
+	 * @return bool false when the order is in a batch or has a label in Shiplico, so the changes come too late
+	 */
+	public function sendOne(int $order_id, int $attempts = 0): bool {
 		$data = (new OrderData($this->registry))->build($order_id);
 
 		if (!$data) {
 			$this->db->query("DELETE FROM `" . DB_PREFIX . "shiplico_order` WHERE `order_id` = '" . (int)$order_id . "'");
 
-			return;
+			return true;
 		}
 
 		try {
 			$answer = (new Api($this->config->get('module_shiplico_api_key'), $this->registry->get('language')->get('code')))->sendOrder($order_id, $data);
 		} catch (ApiException $exception) {
-			// The order is in a batch or has a label in Shiplico, so the changes come too late.
 			if ($exception->getCode() == 409) {
 				$this->close($order_id, []);
-			} elseif ($exception->isTemporary() && isset(self::DELAYS[$attempts])) {
+
+				return false;
+			}
+
+			if ($exception->isTemporary() && isset(self::DELAYS[$attempts])) {
 				$delay = max(self::DELAYS[$attempts], $exception->getRetryAfter());
 
 				$this->db->query("UPDATE `" . DB_PREFIX . "shiplico_order` SET `attempts` = '" . ($attempts + 1) . "', `next_at` = DATE_ADD(NOW(), INTERVAL " . (int)$delay . " SECOND) WHERE `order_id` = '" . (int)$order_id . "'");
@@ -60,7 +68,7 @@ class Queue {
 				$this->close($order_id, [['status' => $exception->getCode(), 'action' => $exception->getMessage()]]);
 			}
 
-			return;
+			return true;
 		}
 
 		$problems = [];
@@ -72,6 +80,8 @@ class Queue {
 		}
 
 		$this->close($order_id, $problems);
+
+		return true;
 	}
 
 	/**
