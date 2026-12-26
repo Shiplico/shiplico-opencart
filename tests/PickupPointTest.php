@@ -104,7 +104,8 @@ final class PickupPointTest extends ShopTestCase {
 		$order_id = $this->buy([['product_id' => 40, 'quantity' => 1]], status: $status);
 
 		Shop::request('index.php?route=common/home');
-		preg_match('/OCSESSID\s+(\S+)/', file_get_contents(__DIR__ . '/../.cache/cookies.txt'), $match);
+		// The administration has its own session, with another path.
+		preg_match('#\t/\t.*OCSESSID\t(\S+)#', file_get_contents(__DIR__ . '/../.cache/cookies.txt'), $match);
 		$data = Shop::run('session', ['id' => $match[1], 'order_id' => $order_id]);
 		$this->assertSame($order_id, $data['order_id']);
 
