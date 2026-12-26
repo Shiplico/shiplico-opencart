@@ -4,17 +4,6 @@ namespace Opencart\Catalog\Model\Extension\Shiplico\Module;
  * Can be loaded using $this->load->model('extension/shiplico/module/shiplico');
  */
 class Shiplico extends \Opencart\System\Engine\Model {
-	private const CARRIERS = [
-		'chronopost'    => 'Chronopost',
-		'colissimo'     => 'Colissimo',
-		'dhl_express'   => 'DHL Express',
-		'dpd'           => 'DPD',
-		'fedex'         => 'FedEx',
-		'gls'           => 'GLS',
-		'mondial_relay' => 'Mondial Relay',
-		'ups'           => 'UPS'
-	];
-
 	/**
 	 * Tells whether the order is paid and waits for its label.
 	 */
@@ -42,7 +31,7 @@ class Shiplico extends \Opencart\System\Engine\Model {
 		}
 
 		if ($event == 'label.created') {
-			$this->db->query("INSERT IGNORE INTO `" . DB_PREFIX . "shiplico_parcel` SET `tracking_number` = '" . $this->db->escape($number) . "', `order_id` = '" . (int)$order_id . "', `carrier` = '" . $this->db->escape((string)($parcel['carrier'] ?? '')) . "', `url` = '" . $this->db->escape((string)($parcel['trackingPage'] ?? $parcel['trackingUrl'] ?? '')) . "', `cancelled` = '0', `announced` = '0'");
+			$this->db->query("INSERT IGNORE INTO `" . DB_PREFIX . "shiplico_parcel` SET `tracking_number` = '" . $this->db->escape($number) . "', `order_id` = '" . (int)$order_id . "', `carrier` = '" . $this->db->escape((string)($parcel['carrierName'] ?? '')) . "', `url` = '" . $this->db->escape((string)($parcel['trackingPage'] ?? $parcel['trackingUrl'] ?? '')) . "', `cancelled` = '0', `announced` = '0'");
 		} else {
 			$this->db->query("UPDATE `" . DB_PREFIX . "shiplico_parcel` SET `cancelled` = '1', `announced` = '0' WHERE `tracking_number` = '" . $this->db->escape($number) . "' AND `cancelled` = '0'");
 		}
@@ -94,7 +83,7 @@ class Shiplico extends \Opencart\System\Engine\Model {
 			$status = $shipped;
 		}
 
-		$carrier = $this->escape(self::CARRIERS[$parcel['carrier']] ?? $parcel['carrier']);
+		$carrier = $this->escape($parcel['carrier']);
 		$comment = sprintf($this->text('text_shipped', $order['language_code']), $carrier, $number, $this->escape($parcel['url']));
 
 		$this->model_checkout_order->addHistory($order_id, $status, trim($comment), (bool)$this->config->get('module_shiplico_notify'));
