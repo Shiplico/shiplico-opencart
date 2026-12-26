@@ -61,3 +61,22 @@ public function addPickupPoint(string &$route, array &$args, mixed &$output): vo
 2. Open **Extensions > Installer** and uninstall the archive to delete the files.
 
 The tracking numbers stay in the history of the orders.
+
+## Development
+
+The tests run in a real OpenCart. They need a database, which they empty:
+
+```bash
+docker run -d --name shiplico-tests -p 3306:3306 -e MARIADB_ROOT_PASSWORD=root mariadb:10.6
+composer install
+bin/install-shop.sh 4.1.0.4
+composer test
+```
+
+The tests use the ports 18080 and 18081. The variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` choose another database.
+
+Build the archive that OpenCart imports:
+
+```bash
+make zip
+```
