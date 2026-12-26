@@ -54,3 +54,10 @@ public function addPickupPoint(string &$route, array &$args, mixed &$output): vo
 ```
 
 `$args[0]` is the number of the order. `pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The event can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
+
+## Uninstallation
+
+1. Open **Extensions > Extensions**, choose the type **Modules**, then uninstall **Shiplico**. The extension deletes its settings, its tables and its address in Shiplico.
+2. Open **Extensions > Installer** and uninstall the archive to delete the files.
+
+The tracking numbers stay in the history of the orders.
