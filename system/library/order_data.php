@@ -47,7 +47,7 @@ class OrderData {
 				'phone'      => $this->text($order['telephone']),
 				'email'      => $this->text($order['email'])
 			])
-		] + $this->weight($order_id);
+		] + $this->weight($order_id) + $this->customs($order_id, $order);
 
 		// Another extension can listen to this event, for example to add a pickup point.
 		$route = 'extension/shiplico/order_data';
@@ -56,6 +56,39 @@ class OrderData {
 		$this->event->trigger('system/library/extension/shiplico/order_data/after', [&$route, &$args, &$data]);
 
 		return $this->filled($data);
+	}
+
+	/**
+	 * Describes the articles for the customs declaration, with their price without the taxes.
+	 *
+	 * @param array<string, mixed> $order
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function customs(int $order_id, array $order): array {
+		$rate = (float)$order['currency_value'] ?: 1.0;
+		$products = $this->db->query("SELECT `op`.`name`, `op`.`model`, `op`.`quantity`, `op`.`price`, `p`.`shipping` FROM `" . DB_PREFIX . "order_product` `op` LEFT JOIN `" . DB_PREFIX . "product` `p` ON (`p`.`product_id` = `op`.`product_id`) WHERE `op`.`order_id` = '" . (int)$order_id . "'")->rows;
+
+		$articles = [];
+
+		foreach ($products as $product) {
+			if ($product['shipping'] === null || $product['shipping']) {
+				$articles[] = $this->filled([
+					'name'      => mb_substr($this->text($product['name']), 0, 255),
+					'quantity'  => (int)$product['quantity'],
+					'unitPrice' => (int)round($product['price'] * $rate * 100),
+					'reference' => mb_substr($this->text($product['model']), 0, 190)
+				]);
+			}
+		}
+
+		$shipping = $this->db->query("SELECT SUM(`value`) AS `value` FROM `" . DB_PREFIX . "order_total` WHERE `order_id` = '" . (int)$order_id . "' AND `code` = 'shipping'")->row;
+
+		return [
+			'articles'      => $articles,
+			'currency'      => (string)$order['currency_code'],
+			'shippingPrice' => ($shipping['value'] ?? null) === null ? null : max(0, (int)round($shipping['value'] * $rate * 100))
+		];
 	}
 
 	/**
