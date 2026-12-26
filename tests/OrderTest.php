@@ -149,7 +149,7 @@ final class OrderTest extends ShopTestCase {
 	}
 
 	private function comeBackLater(): void {
-		$this->query('UPDATE oc_shiplico_order SET next_at = NOW() WHERE next_at IS NOT NULL', "UPDATE oc_cron SET date_modified = '2020-01-01'");
+		$this->query('UPDATE oc_shiplico_order SET next_at = NOW() WHERE next_at IS NOT NULL', "UPDATE oc_cron SET date_modified = '2020-01-01' WHERE action LIKE '%shiplico.cron'");
 
 		Shop::cron();
 	}

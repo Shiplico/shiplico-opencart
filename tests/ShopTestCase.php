@@ -10,7 +10,7 @@ abstract class ShopTestCase extends TestCase {
 	private const CACHE = __DIR__ . '/../.cache/';
 
 	protected function setUp(): void {
-		$this->query(...array_map(static fn($table) => 'TRUNCATE oc_' . $table, ['order', 'order_product', 'order_option', 'order_history', 'shiplico_order', 'shiplico_parcel', 'shiplico_pickup']));
+		$this->query(...array_map(static fn($table) => 'TRUNCATE oc_' . $table, ['order', 'order_product', 'order_option', 'order_history', 'shiplico_order', 'shiplico_parcel', 'shiplico_pickup', 'shiplico_delivery_mode']));
 
 		$this->willAnswer();
 		$this->save();

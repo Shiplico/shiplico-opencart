@@ -9,21 +9,21 @@ final class SettingsTest extends ShopTestCase {
 		$this->assertSame('POST /webhook-endpoints', $call['call']);
 		$this->assertSame('Bearer test-key', $call['key']);
 		$this->assertSame('en', $call['language']);
-		$this->assertSame(['label.created', 'label.cancelled'], $call['body']['events']);
+		$this->assertSame(['label.created', 'label.cancelled', 'delivery_modes.updated'], $call['body']['events']);
 		$this->assertSame('https://127.0.0.1:18080/index.php?route=extension/shiplico/module/shiplico.webhook', $call['body']['url']);
 	}
 
 	public function testTheAddressIsNotCreatedTwice(): void {
 		$this->save();
 
-		$this->assertSame(['PUT /webhook-endpoints/webhook-1'], array_column($this->calls(), 'call'));
+		$this->assertSame(['PUT /webhook-endpoints/webhook-1', 'GET /delivery-modes'], array_column($this->calls(), 'call'));
 	}
 
 	public function testADeletedAddressIsCreatedAgain(): void {
 		$this->willAnswer(['status' => 404]);
 		$this->save();
 
-		$this->assertSame(['PUT /webhook-endpoints/webhook-1', 'POST /webhook-endpoints'], array_column($this->calls(), 'call'));
+		$this->assertSame(['PUT /webhook-endpoints/webhook-1', 'POST /webhook-endpoints', 'GET /delivery-modes'], array_column($this->calls(), 'call'));
 	}
 
 	public function testAWrongKeyIsNotSaved(): void {
