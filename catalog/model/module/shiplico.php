@@ -5,9 +5,12 @@ namespace Opencart\Catalog\Model\Extension\Shiplico\Module;
  */
 class Shiplico extends \Opencart\System\Engine\Model {
 	private const CARRIERS = [
+		'chronopost'    => 'Chronopost',
 		'colissimo'     => 'Colissimo',
 		'dhl_express'   => 'DHL Express',
+		'dpd'           => 'DPD',
 		'fedex'         => 'FedEx',
+		'gls'           => 'GLS',
 		'mondial_relay' => 'Mondial Relay',
 		'ups'           => 'UPS'
 	];
