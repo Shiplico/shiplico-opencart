@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/Shiplico/shiplico-opencart/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-opencart/actions/workflows/ci.yml)
 
-This OpenCart extension sends the paid orders of a shop to [Shiplico](https://github.com/Shiplico) and writes the tracking numbers in them.
+This extension connects an OpenCart shop to [Shiplico](https://github.com/Shiplico). It covers the two parts of a delivery:
+
+- **At the checkout**: the buyers see the carriers of the shop, with the delay and the price for their address and the weight of their cart.
+- **After the payment**: Shiplico gets the order, checks the address and makes the label. The tracking number arrives in the order.
 
 The API of OpenCart does not give the list of the orders, so Shiplico cannot read them without this extension.
 
@@ -22,7 +25,7 @@ The API of OpenCart does not give the list of the orders, so Shiplico cannot rea
 5. Open **Extensions > Extensions**, choose the type **Modules**, then install and edit **Shiplico**.
 6. Paste the key, then save.
 
-The extension checks the key. It then asks Shiplico to send the tracking numbers to the shop.
+The extension checks the key and reads your delivery modes. It then asks Shiplico to send the tracking numbers to the shop.
 
 ## Settings
 
@@ -32,6 +35,16 @@ The extension checks the key. It then asks Shiplico to send the tracking numbers
 | Status after the label | Shipped | The status that the order gets with its tracking number |
 | Tell the buyer | No | OpenCart sends the tracking number to the buyer by email |
 | Images of the map, author of the map | OpenStreetMap | The provider of the map of the pickup points |
+
+## Checkout
+
+You choose the carriers, the countries, the prices and the delays under **Delivery modes** in Shiplico. The checkout of OpenCart shows them without another setting. If the other shipping methods of the shop become useless, disable them under **Extensions > Extensions > Shipping**.
+
+- A mode appears when it goes to the country of the buyer, when it accepts the weight of the cart, and when its currency is the default currency of the shop.
+- The price includes the taxes, so OpenCart adds none.
+- The amount that gives a free delivery is the one of the products with their taxes, before the coupons.
+- A product without a weight counts for 0.
+- The shop keeps a copy of the modes, so the checkout never waits for Shiplico. Shiplico tells the shop when a mode changes. The scheduled tasks of OpenCart also refresh the copy each day.
 
 ## How it works
 
@@ -50,8 +63,7 @@ For a parcel that needs a customs declaration, the extension also sends the prod
 The buyer chooses the point after the order, in a list and on a map. The block appears in the page that thanks the buyer and in the page of the order in the account. To use it:
 
 1. In Shiplico, select a carrier with pickup points under **Carriers**: Mondial Relay, Chronopost or GLS.
-2. In OpenCart, create a shipping method, for example "Pickup point".
-3. In Shiplico, create a delivery rule that links the name of this method to the service with pickup points.
+2. In Shiplico, create a delivery mode with this service. The checkout shows it. With another shipping method of OpenCart, create a delivery rule in Shiplico that links the name of the method to the service.
 
 The block appears only for the orders whose rule goes to a pickup point. The buyer can search with another postal code, and can change the point until you create the label or put the order in a batch.
 
