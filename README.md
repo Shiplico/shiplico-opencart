@@ -42,6 +42,8 @@ The extension checks the key. It then asks Shiplico to send the tracking numbers
 
 Downloads and the orders that the buyer collects in the shop are not sent. If a product has no weight, the order goes without a weight: the extension never invents a weight. The number of a specimen label never arrives in the shop.
 
+For a parcel that needs a customs declaration, the extension also sends the products and their prices without the taxes. You type the customs code and the country of origin once for each product in Shiplico.
+
 ## Pickup points
 
 OpenCart has no standard place for a pickup point. If another extension saves it, add it to the order with the event `system/library/extension/shiplico/order_data/after`:
