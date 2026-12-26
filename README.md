@@ -41,3 +41,16 @@ The extension checks the key. It then asks Shiplico to send the tracking numbers
 5. You create the label in Shiplico. The tracking number arrives in the history of the order.
 
 Downloads and the orders that the buyer collects in the shop are not sent. If a product has no weight, the order goes without a weight: the extension never invents a weight. The number of a specimen label never arrives in the shop.
+
+## Pickup points
+
+OpenCart has no standard place for a pickup point. If another extension saves it, add it to the order with the event `system/library/extension/shiplico/order_data/after`:
+
+```php
+public function addPickupPoint(string &$route, array &$args, mixed &$output): void {
+	$output['pickupPoint'] = $this->findPickupPoint($args[0]);
+	$output['pickupNetwork'] = 'mondial_relay';
+}
+```
+
+`$args[0]` is the number of the order. `pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The event can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
