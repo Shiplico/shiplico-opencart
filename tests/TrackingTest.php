@@ -86,6 +86,7 @@ final class TrackingTest extends ShopTestCase {
 		$body = json_encode(['type' => $event, 'data' => $parcel + [
 			'order'          => ['id' => (string)$this->order_id, 'reference' => (string)$this->order_id],
 			'carrier'        => 'ups',
+			'carrierName'    => 'UPS',
 			'trackingNumber' => '1Z999',
 			'trackingUrl'    => 'https://tracking.example.com/1Z999?a=1&b=2',
 			'simulated'      => false,
