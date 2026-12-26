@@ -6,7 +6,7 @@ namespace Opencart\System\Library\Extension\Shiplico;
  * @see https://www.standardwebhooks.com/
  */
 class Webhook {
-	public const EVENTS = ['label.created', 'label.cancelled'];
+	public const EVENTS = ['label.created', 'label.cancelled', DeliveryModes::EVENT];
 
 	/** The largest age of a message, in seconds. */
 	private const TOLERANCE = 300;

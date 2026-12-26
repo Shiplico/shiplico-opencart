@@ -40,6 +40,17 @@ class Api {
 	}
 
 	/**
+	 * Gives the delivery modes that the merchant offers at the checkout.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws ApiException
+	 */
+	public function getDeliveryModes(): array {
+		return $this->request('GET', 'delivery-modes')['member'] ?? [];
+	}
+
+	/**
 	 * Creates an address that receives the events. Only this answer contains the secret.
 	 *
 	 * @param array<int, string> $events

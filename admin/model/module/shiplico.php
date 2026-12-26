@@ -32,10 +32,17 @@ class Shiplico extends \Opencart\System\Engine\Model {
 			`label` TEXT NOT NULL,
 			PRIMARY KEY (`order_id`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
+
+		$this->db->query("CREATE TABLE IF NOT EXISTS `" . DB_PREFIX . "shiplico_delivery_mode` (
+			`delivery_mode_id` VARCHAR(36) NOT NULL,
+			`position` INT(11) NOT NULL,
+			`data` MEDIUMTEXT NOT NULL,
+			PRIMARY KEY (`delivery_mode_id`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci");
 	}
 
 	public function uninstall(): void {
-		$this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . "shiplico_order`, `" . DB_PREFIX . "shiplico_parcel`, `" . DB_PREFIX . "shiplico_pickup`");
+		$this->db->query("DROP TABLE IF EXISTS `" . DB_PREFIX . "shiplico_order`, `" . DB_PREFIX . "shiplico_parcel`, `" . DB_PREFIX . "shiplico_pickup`, `" . DB_PREFIX . "shiplico_delivery_mode`");
 	}
 
 	/**

@@ -4,6 +4,8 @@ namespace Opencart\System\Library\Extension\Shiplico;
  * Describes an order of OpenCart in the format of the API of Shiplico.
  */
 class OrderData {
+	public const GRAMS = ['kg' => 1000, 'g' => 1, 'lb' => 453.59237, 'oz' => 28.349523125];
+
 	private object $db;
 	private object $config;
 	private object $event;
@@ -32,7 +34,7 @@ class OrderData {
 
 		$data = [
 			'reference'    => (string)$order_id,
-			'deliveryMode' => $this->text($method['name'] ?? $method['code']),
+			'deliveryMode' => $this->text($method['shiplico_mode'] ?? $method['name'] ?? $method['code']),
 			'placedAt'     => date(DATE_ATOM, strtotime($order['date_added'])),
 			'recipient'    => $this->filled([
 				'name'       => $this->text($order['shipping_firstname'] . ' ' . $order['shipping_lastname']),
@@ -130,8 +132,7 @@ class OrderData {
 			$total += $weight / $product['value'] * $product['quantity'];
 		}
 
-		// OpenCart lets the merchant rename the units, so the total goes in the first one that Shiplico knows.
-		$units = $this->db->query("SELECT `wc`.`value`, LOWER(`wcd`.`unit`) AS `unit` FROM `" . DB_PREFIX . "weight_class` `wc` JOIN `" . DB_PREFIX . "weight_class_description` `wcd` ON (`wcd`.`weight_class_id` = `wc`.`weight_class_id`) WHERE LOWER(`wcd`.`unit`) IN ('kg', 'g', 'lb', 'oz') AND `wc`.`value` > 0 ORDER BY `wc`.`weight_class_id` = '" . (int)$this->config->get('config_weight_class_id') . "' DESC, `wc`.`weight_class_id` LIMIT 1")->row;
+		$units = $this->unit();
 
 		if (!$total || !$units) {
 			return [];
@@ -141,6 +142,15 @@ class OrderData {
 			'weight'     => rtrim(rtrim(number_format($total * $units['value'], 6, '.', ''), '0'), '.'),
 			'weightUnit' => $units['unit']
 		];
+	}
+
+	/**
+	 * Gives the unit of the weights. OpenCart lets the merchant rename the units, so it is the first one that Shiplico knows.
+	 *
+	 * @return array<string, string> Its number, its value and its symbol, or an empty array
+	 */
+	public function unit(): array {
+		return $this->db->query("SELECT `wc`.`weight_class_id`, `wc`.`value`, LOWER(`wcd`.`unit`) AS `unit` FROM `" . DB_PREFIX . "weight_class` `wc` JOIN `" . DB_PREFIX . "weight_class_description` `wcd` ON (`wcd`.`weight_class_id` = `wc`.`weight_class_id`) WHERE LOWER(`wcd`.`unit`) IN ('kg', 'g', 'lb', 'oz') AND `wc`.`value` > 0 ORDER BY `wc`.`weight_class_id` = '" . (int)$this->config->get('config_weight_class_id') . "' DESC, `wc`.`weight_class_id` LIMIT 1")->row;
 	}
 
 	/**
