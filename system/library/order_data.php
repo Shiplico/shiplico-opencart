@@ -47,15 +47,24 @@ class OrderData {
 				'phone'      => $this->text($order['telephone']),
 				'email'      => $this->text($order['email'])
 			])
-		] + $this->weight($order_id) + $this->customs($order_id, $order);
+		] + $this->weight($order_id) + $this->customs($order_id, $order) + $this->pickup($order_id);
 
-		// Another extension can listen to this event, for example to add a pickup point.
+		// Another extension can listen to this event, for example to add its own pickup point.
 		$route = 'extension/shiplico/order_data';
 		$args = [$order_id];
 
 		$this->event->trigger('system/library/extension/shiplico/order_data/after', [&$route, &$args, &$data]);
 
 		return $this->filled($data);
+	}
+
+	/**
+	 * Gives the pickup point that the buyer chose.
+	 *
+	 * @return array<string, string>
+	 */
+	private function pickup(int $order_id): array {
+		return $this->db->query("SELECT `point` AS `pickupPoint`, `network` AS `pickupNetwork` FROM `" . DB_PREFIX . "shiplico_pickup` WHERE `order_id` = '" . (int)$order_id . "'")->row;
 	}
 
 	/**
