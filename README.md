@@ -53,7 +53,7 @@ public function addPickupPoint(string &$route, array &$args, mixed &$output): vo
 }
 ```
 
-`$args[0]` is the number of the order. `pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The event can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
+`$args[0]` is the number of the order. `pickupPoint` is the complete number, with its letters and leading zeros. `pickupNetwork` is `colissimo`, `mondial_relay`, `gls`, `dpd` or `chronopost`. The event can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
 
 ## Uninstallation
 
