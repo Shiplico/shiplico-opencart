@@ -10,7 +10,11 @@ final class OrderTest extends ShopTestCase {
 		$this->assertSame('PUT /orders/' . $order_id, $call['call']);
 		$this->assertSame('Bearer test-key', $call['key']);
 		$this->assertEqualsWithDelta(time(), strtotime($call['body']['placedAt']), 60);
-		unset($call['body']['placedAt']);
+		$this->assertSame([2, 1], array_column($call['body']['articles'], 'quantity'));
+		$this->assertSame(['Product', 'Product'], array_column($call['body']['articles'], 'name'));
+		$this->assertGreaterThan(0, $call['body']['articles'][0]['unitPrice']);
+		$this->assertSame('USD', $call['body']['currency']);
+		unset($call['body']['placedAt'], $call['body']['articles'], $call['body']['currency'], $call['body']['shippingPrice']);
 		$this->assertSame([
 			'reference'    => (string)$order_id,
 			'deliveryMode' => 'Express delivery',
