@@ -15,6 +15,48 @@ class Shiplico extends \Opencart\System\Engine\Model {
 	}
 
 	/**
+	 * Tells whether the parcel can still go to another point. An order without a payment gets its point early.
+	 */
+	public function canChoose(int $order_id): bool {
+		if ($this->isWaiting($order_id)) {
+			return true;
+		}
+
+		return !$this->db->query("SELECT `order_id` FROM `" . DB_PREFIX . "shiplico_order` WHERE `order_id` = '" . (int)$order_id . "'")->num_rows;
+	}
+
+	/**
+	 * @return array<string, string> The point, its network and its label, or an empty array
+	 */
+	public function getChoice(int $order_id): array {
+		return $this->db->query("SELECT `point`, `network`, `label` FROM `" . DB_PREFIX . "shiplico_pickup` WHERE `order_id` = '" . (int)$order_id . "'")->row;
+	}
+
+	/**
+	 * @param array<string, string> $choice The point, its network and its label, or an empty array to forget them
+	 */
+	public function saveChoice(int $order_id, array $choice): void {
+		if (!$choice) {
+			$this->db->query("DELETE FROM `" . DB_PREFIX . "shiplico_pickup` WHERE `order_id` = '" . (int)$order_id . "'");
+
+			return;
+		}
+
+		$this->db->query("REPLACE INTO `" . DB_PREFIX . "shiplico_pickup` SET `order_id` = '" . (int)$order_id . "', `point` = '" . $this->db->escape($choice['point']) . "', `network` = '" . $this->db->escape($choice['network']) . "', `label` = '" . $this->db->escape($choice['label']) . "'");
+	}
+
+	/**
+	 * Tells whether the visitor bought the order: in this visit, or with the account that is open.
+	 */
+	public function isBuyer(int $order_id): bool {
+		if ($order_id && $order_id === (int)($this->session->data['shiplico_order_id'] ?? 0)) {
+			return true;
+		}
+
+		return $this->customer->isLogged() && $this->db->query("SELECT `order_id` FROM `" . DB_PREFIX . "order` WHERE `order_id` = '" . (int)$order_id . "' AND `customer_id` = '" . (int)$this->customer->getId() . "' AND `customer_id` > '0'")->num_rows;
+	}
+
+	/**
 	 * Saves the change of a parcel. The method "announce" writes it in the order later.
 	 *
 	 * @param array<string, mixed> $parcel
