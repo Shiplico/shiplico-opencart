@@ -1,0 +1,5 @@
+/.cache/
+/.phpunit.cache/
+/vendor/
+/composer.lock
+/shiplico.ocmod.zip
