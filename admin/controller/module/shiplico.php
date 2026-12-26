@@ -30,6 +30,9 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 		$data['shipped_status_id'] = (int)$this->config->get('module_shiplico_shipped_status_id');
 		$data['notify'] = (bool)$this->config->get('module_shiplico_notify');
 
+		$data['map_tiles'] = (string)$this->config->get('module_shiplico_map_tiles');
+		$data['map_attribution'] = (string)$this->config->get('module_shiplico_map_attribution');
+
 		$this->load->model('localisation/order_status');
 
 		$data['order_statuses'] = $this->model_localisation_order_status->getOrderStatuses();
@@ -88,7 +91,9 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 				'module_shiplico_api_key'           => $key,
 				'module_shiplico_order_status'      => $statuses,
 				'module_shiplico_shipped_status_id' => (int)($this->request->post['shipped_status_id'] ?? 0),
-				'module_shiplico_notify'            => (int)($this->request->post['notify'] ?? 0)
+				'module_shiplico_notify'            => (int)($this->request->post['notify'] ?? 0),
+				'module_shiplico_map_tiles'         => trim((string)($this->request->post['map_tiles'] ?? '')),
+				'module_shiplico_map_attribution'   => trim((string)($this->request->post['map_attribution'] ?? ''))
 			]);
 		}
 
@@ -146,6 +151,23 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 				'description' => 'Sends the paid orders to Shiplico.',
 				'trigger'     => 'catalog/model/checkout/order?' . $method . '/after',
 				'action'      => 'extension/shiplico/module/shiplico.order',
+				'status'      => true,
+				'sort_order'  => 0
+			]);
+		}
+
+		$pages = [
+			'catalog/controller/checkout/success/before' => 'success',
+			'catalog/view/common/success/before'         => 'showSuccess',
+			'catalog/view/account/order_info/before'     => 'showOrder'
+		];
+
+		foreach ($pages as $trigger => $method) {
+			$this->model_setting_event->addEvent([
+				'code'        => 'shiplico',
+				'description' => 'Lets the buyer choose a pickup point.',
+				'trigger'     => $trigger,
+				'action'      => 'extension/shiplico/module/shiplico.' . $method,
 				'status'      => true,
 				'sort_order'  => 0
 			]);
