@@ -23,3 +23,11 @@ The API of OpenCart does not give the list of the orders, so Shiplico cannot rea
 6. Paste the key, then save.
 
 The extension checks the key. It then asks Shiplico to send the tracking numbers to the shop.
+
+## Settings
+
+| Setting | Default | Effect |
+|---|---|---|
+| Orders to send | Processing | An order goes to Shiplico when it gets one of these statuses |
+| Status after the label | Shipped | The status that the order gets with its tracking number |
+| Tell the buyer | No | OpenCart sends the tracking number to the buyer by email |
