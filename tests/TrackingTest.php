@@ -59,7 +59,6 @@ final class TrackingTest extends ShopTestCase {
 	}
 
 	public static function provideIgnoredParcels(): iterable {
-		yield 'specimen' => [['simulated' => true]];
 		yield 'return' => [['isReturn' => true]];
 		yield 'order of another shop' => [['order' => ['id' => '1', 'reference' => 'CMD-1']]];
 		yield 'unknown order' => [['order' => ['id' => '999', 'reference' => '999']]];
@@ -89,7 +88,6 @@ final class TrackingTest extends ShopTestCase {
 			'carrierName'    => 'UPS',
 			'trackingNumber' => '1Z999',
 			'trackingUrl'    => 'https://tracking.example.com/1Z999?a=1&b=2',
-			'simulated'      => false,
 			'isReturn'       => false
 		]]);
 

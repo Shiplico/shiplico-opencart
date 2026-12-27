@@ -54,7 +54,7 @@ You choose the carriers, the countries, the prices and the delays under **Delive
 4. You correct the order, then click **Send again** on this page.
 5. You create the label in Shiplico. The tracking number arrives in the history of the order.
 
-Downloads and the orders that the buyer collects in the shop are not sent. If a product has no weight, the order goes without a weight: the extension never invents a weight. The number of a specimen label never arrives in the shop.
+Downloads and the orders that the buyer collects in the shop are not sent. If a product has no weight, the order goes without a weight: the extension never invents a weight.
 
 For a parcel that needs a customs declaration, the extension also sends the products and their prices without the taxes. You type the customs code and the country of origin once for each product in Shiplico.
 

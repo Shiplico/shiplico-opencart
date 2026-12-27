@@ -105,8 +105,7 @@ class Shiplico extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
-		// The number of a specimen does not exist at the carrier.
-		if (in_array($message['type'] ?? '', Message::EVENTS) && empty($parcel['simulated']) && empty($parcel['isReturn'])) {
+		if (in_array($message['type'] ?? '', Message::EVENTS) && empty($parcel['isReturn'])) {
 			$this->load->model('extension/shiplico/module/shiplico');
 
 			$this->model_extension_shiplico_module_shiplico->saveParcel($message['type'], $parcel);
