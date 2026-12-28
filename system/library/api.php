@@ -4,7 +4,7 @@ namespace Opencart\System\Library\Extension\Shiplico;
  * Calls the API of Shiplico.
  */
 class Api {
-	private const URL = 'https://api.shiplico.example';
+	private const URL = 'https://api.shiplico.com';
 
 	/**
 	 * @param string $key      The key of the shop
