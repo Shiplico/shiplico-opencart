@@ -41,6 +41,6 @@ $_['error_permission']     = 'Vous n’avez pas le droit de modifier les réglag
 $_['error_api_key']        = 'Collez la clé API de votre boutique.';
 $_['error_order_status']   = 'Choisissez au moins un statut.';
 $_['error_key']            = 'La clé API est inconnue ou révoquée.';
-$_['error_plan']           = 'La formule de la boutique ne comprend pas l’API.';
+$_['error_plan']           = 'L’API refuse l’accès.';
 $_['error_no_answer']      = 'Shiplico n’a pas répondu. %s';
 $_['error_status']         = 'Shiplico a répondu avec le statut %d.';
