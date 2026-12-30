@@ -1,7 +1,7 @@
 {
   "name": "Shiplico",
   "description": "Shows the carriers of Shiplico at the checkout, sends the orders and writes the tracking numbers in them.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "Shiplico",
   "link": "https://github.com/Shiplico/shiplico-opencart"
 }

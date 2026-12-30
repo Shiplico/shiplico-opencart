@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1](https://github.com/Shiplico/shiplico-opencart/compare/v0.1.0...v0.1.1) (2026-12-30)
+
+### Bug Fixes
+
+* say that the api refuses the access when the status is 403 ([8226afc](https://github.com/Shiplico/shiplico-opencart/commit/8226afc2d7e012a1577e69e063486ba8c6afb3fb))
+
 ## [0.1.0](https://github.com/Shiplico/shiplico-opencart/compare/v0.0.0...v0.1.0) (2026-12-28)
 
 ### Features
