@@ -41,6 +41,6 @@ $_['error_permission']     = 'You do not have the permission to change the setti
 $_['error_api_key']        = 'Paste the API key of your shop.';
 $_['error_order_status']   = 'Choose at least one status.';
 $_['error_key']            = 'The API key is unknown or revoked.';
-$_['error_plan']           = 'The plan of the shop does not include the API.';
+$_['error_plan']           = 'The API refuses the access.';
 $_['error_no_answer']      = 'Shiplico did not answer. %s';
 $_['error_status']         = 'Shiplico answered with the status %d.';
